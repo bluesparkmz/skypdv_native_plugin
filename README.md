@@ -10,7 +10,7 @@ Plugin local em FastAPI/WebSocket para o frontend web do SkyPDV comunicar com ha
 
 ```bash
 pip install -r requirements.txt
-python run_local_hardware_plugin.py
+python main.py
 ```
 
 Servidor local:
@@ -26,7 +26,22 @@ build_exe.bat
 
 Saída esperada:
 
-- `dist\\SkyPDVNativePlugin.exe`
+- `dist\\SkyPDVNativePluginService.exe`
+
+## Instalar como servico do Windows
+
+1. Gere o EXE com `build_exe.bat`
+2. Instale o servico:
+
+```bash
+install_service.bat
+```
+
+Para remover:
+
+```bash
+uninstall_service.bat
+```
 
 ## Protocolo WebSocket
 

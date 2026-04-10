@@ -7,9 +7,10 @@ pyinstaller ^
   --noconfirm ^
   --clean ^
   --onefile ^
-  --name SkyPDVNativePlugin ^
-  run_local_hardware_plugin.py
+  --hidden-import=win32timezone ^
+  --name SkyPDVNativePluginService ^
+  service.py
 
 echo.
-echo Build concluido. EXE em dist\SkyPDVNativePlugin.exe
+echo Build concluido. EXE em dist\SkyPDVNativePluginService.exe
 pause

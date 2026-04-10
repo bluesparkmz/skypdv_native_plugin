@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 from datetime import datetime
+from pathlib import Path
+import logging
+import sys
 from typing import Any
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -30,7 +33,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {
@@ -40,13 +42,39 @@ def health() -> dict[str, Any]:
         "selected_printer": plugin_manager.selected_printer,
     }
 
-
 def _response(message_type: str, request_id: str | None, **kwargs: Any) -> dict[str, Any]:
     data = {"type": message_type}
     if request_id:
         data["request_id"] = request_id
     data.update(kwargs)
     return data
+
+
+def _base_dir() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
+
+
+def _setup_logging() -> Path:
+    log_dir = _base_dir() / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_file = log_dir / "skypdv_plugin.log"
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        handlers=[
+            logging.FileHandler(log_file, encoding="utf-8"),
+            logging.StreamHandler(),
+        ],
+    )
+    logging.getLogger("uvicorn").setLevel(logging.INFO)
+    logging.getLogger("uvicorn.error").setLevel(logging.INFO)
+    logging.getLogger("uvicorn.access").setLevel(logging.INFO)
+
+    logging.info("Logging iniciado. Arquivo: %s", log_file)
+    return log_file
 
 
 async def _handle_message(payload: dict[str, Any]) -> dict[str, Any]:
@@ -116,3 +144,15 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
             }
         )
         await websocket.close(code=1011)
+
+
+if __name__ == "__main__":
+    from multiprocessing import freeze_support
+    import uvicorn
+    freeze_support()
+    _setup_logging()
+    logging.info("Iniciando servidor local SkyPDV...")
+    try:
+        uvicorn.run(app, host="127.0.0.1", port=8000, reload=False, log_level="info")
+    except Exception:
+        logging.exception("Falha ao iniciar o servidor local.")

@@ -18,6 +18,7 @@ except ImportError:  # pragma: no cover
 
 
 CASH_DRAWER_PULSE = b"\x1b\x70\x00\x19\xfa"
+PAPER_CUT_COMMAND = b"\n\n\n\x1d\x56\x00"
 
 
 @dataclass
@@ -95,7 +96,7 @@ class HardwarePluginManager:
 
         printer_handle = None
         try:
-            raw_data = content.replace("\n", "\r\n").encode("utf-8", errors="replace")
+            raw_data = content.replace("\n", "\r\n").encode("utf-8", errors="replace") + PAPER_CUT_COMMAND
             printer_handle = win32print.OpenPrinter(target_printer)
             job = win32print.StartDocPrinter(printer_handle, 1, ("SkyPDV Receipt", None, "RAW"))
             try:
